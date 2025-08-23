@@ -36,3 +36,22 @@ build/
 *.log
 *.zip
 !/.mvn/wrapper/maven-wrapper.jar # Keep the Maven wrapper jar for build portability
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Next.js
+.next/
+out/
+node_modules/
+.env.local
+.env.*.local
+.DS_Store
+
+# IDE files
+.idea/
+.vscode/
+
+# Logs
+*.log
