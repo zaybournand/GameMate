@@ -13,12 +13,12 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "users") // optional, defaults to class name
+@Table(name = "users")
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;  // primary key
+    private Long id;
 
     @Column(nullable = false, unique = true)
     private String username;
@@ -29,8 +29,21 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    // Core fields for matchmaking
+    @Column(nullable = false)
+    private String region;
+
+    @Column(nullable = false)
+    private String playstyle;
+
+    @Column(nullable = false)
+    private String availability;
+
+    @Column(nullable = false)
+    private String language;
+
     // One user can have many game preferences
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<GamePreference> preferences;
 
     // Getters and setters
@@ -64,6 +77,38 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getRegion() {
+        return region;
+    }
+
+    public void setRegion(String region) {
+        this.region = region;
+    }
+
+    public String getPlaystyle() {
+        return playstyle;
+    }
+
+    public void setPlaystyle(String playstyle) {
+        this.playstyle = playstyle;
+    }
+
+    public String getAvailability() {
+        return availability;
+    }
+
+    public void setAvailability(String availability) {
+        this.availability = availability;
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        this.language = language;
     }
 
     public List<GamePreference> getPreferences() {
