@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
@@ -27,6 +27,8 @@ export default function ChatPage() {
   const [error, setError] = useState('');
   const [newMessage, setNewMessage] = useState('');
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('jwt_token');
@@ -72,9 +74,15 @@ export default function ChatPage() {
     fetchMessages();
   }, [currentUserId, matchId]);
 
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUserId || !matchId) return;
+    if (!currentUserId || !matchId || !newMessage.trim()) return;
 
     try {
       const token = localStorage.getItem('jwt_token');
@@ -82,7 +90,7 @@ export default function ChatPage() {
       
       const response = await axios.post(`http://localhost:8080/api/v1/messages`, {
         match: { id: parseInt(matchId) },
-        sender: { id: currentUserId }, // <-- Use the currentUserId here
+        sender: { id: currentUserId },
         content: newMessage,
         timestamp: new Date().toISOString(),
       }, {
@@ -108,9 +116,9 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-gray-900 text-white p-4">
+    <div className="flex flex-col h-screen bg-gray-900 text-white p-4 pt-20">
+      <h1 className="text-3xl font-bold mb-6 text-center">Chat for Match {matchId}</h1>
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        <h1 className="text-3xl font-bold mb-6">Chat for Match {matchId}</h1>
         {messages.map(message => (
           <div key={message.id} className={`flex ${message.sender.id === currentUserId ? 'justify-end' : 'justify-start'}`}>
             <div className={`p-3 rounded-lg max-w-xs ${message.sender.id === currentUserId ? 'bg-blue-600' : 'bg-gray-700'}`}>
@@ -118,22 +126,25 @@ export default function ChatPage() {
             </div>
           </div>
         ))}
+        <div ref={messagesEndRef} />
       </div>
-      <form onSubmit={handleSendMessage} className="mt-4 flex space-x-2">
-        <input
-          type="text"
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          placeholder="Type your message..."
-          className="flex-1 px-4 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <button
-          type="submit"
-          className="px-6 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 transition-colors duration-300"
-        >
-          Send
-        </button>
-      </form>
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-gray-900 border-t border-gray-700">
+        <form onSubmit={handleSendMessage} className="flex space-x-2 w-full max-w-2xl mx-auto">
+          <textarea
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="Type your message..."
+            className="flex-1 px-4 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none overflow-hidden"
+            rows={1}
+          />
+          <button
+            type="submit"
+            className="px-6 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 transition-colors duration-300"
+          >
+            Send
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link'; // <-- Add this import
 
 const API_URL = 'http://localhost:8080/api/v1/auth/login';
 
@@ -70,6 +71,12 @@ export default function LoginPage() {
           Login
         </button>
         {message && <p className="mt-4 text-center text-sm">{message}</p>}
+        <p className="mt-4 text-center text-gray-400">
+          Don't have an account?{' '}
+          <Link href="/register" className="text-blue-500 hover:underline">
+            Sign Up
+          </Link>
+        </p>
       </form>
     </div>
   );
