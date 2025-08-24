@@ -32,7 +32,7 @@ public class MatchmakingService {
     @Autowired
     private MatchRepository matchRepository;
 
-    public List<User> findMatches(Long userId) {
+    public List<User> findMatches(Long userId, Optional<String> language, Optional<String> region, Optional<String> playstyle) {
         Optional<User> currentUserOptional = userRepository.findById(userId);
         if (currentUserOptional.isEmpty()) {
             return List.of();
@@ -43,6 +43,9 @@ public class MatchmakingService {
 
         return allUsers.stream()
                 .filter(user -> !user.getId().equals(userId))
+                .filter(user -> !language.isPresent() || user.getLanguage().equalsIgnoreCase(language.get()))
+                .filter(user -> !region.isPresent() || user.getRegion().equalsIgnoreCase(region.get()))
+                .filter(user -> !playstyle.isPresent() || user.getPlaystyle().equalsIgnoreCase(playstyle.get()))
                 .map(user -> {
                     int score = calculateMatchScore(currentUser, user);
                     return new MatchResult(user, score);

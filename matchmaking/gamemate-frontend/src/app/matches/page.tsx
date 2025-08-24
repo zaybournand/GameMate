@@ -20,6 +20,9 @@ export default function MatchesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [languageFilter, setLanguageFilter] = useState('');
+  const [regionFilter, setRegionFilter] = useState('');
+  const [playstyleFilter, setPlaystyleFilter] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -53,6 +56,11 @@ export default function MatchesPage() {
         const response = await axios.get(`http://localhost:8080/api/v1/matchmaking/find-matches/${currentUserId}`, {
           headers: {
             Authorization: `Bearer ${token}`
+          },
+          params: {
+            language: languageFilter || null, // <-- Changed 'game' to 'language'
+            region: regionFilter || null,
+            playstyle: playstyleFilter || null,
           }
         });
         setMatches(response.data);
@@ -64,7 +72,7 @@ export default function MatchesPage() {
       }
     }
     fetchMatches();
-  }, [currentUserId]);
+  }, [currentUserId, languageFilter, regionFilter, playstyleFilter]);
 
   const handleSwipe = async (targetId: number, decision: 'like' | 'dislike') => {
     if (!currentUserId) return;
@@ -84,7 +92,6 @@ export default function MatchesPage() {
 
       if (response.data && typeof response.data === 'object' && 'id' in response.data) {
         alert(`It's a match with ${matches.find(m => m.id === targetId)?.username}!`);
-        // Redirect to the chat page with the match ID
         router.push(`/chat?matchId=${response.data.id}`);
       } else {
         alert('Swipe recorded. No match found.');
@@ -108,6 +115,38 @@ export default function MatchesPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white p-4">
       <h1 className="text-4xl font-bold mb-6">Potential Matches</h1>
+      <div className="flex w-full max-w-2xl mb-4 space-x-2">
+      <select
+          value={languageFilter}
+          onChange={(e) => setLanguageFilter(e.target.value)}
+          className="flex-1 px-4 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Filter by Language</option>
+          <option value="English">English</option>
+          <option value="French">French</option>
+          <option value="Spanish">Spanish</option>
+        </select>
+        <select
+          value={regionFilter}
+          onChange={(e) => setRegionFilter(e.target.value)}
+          className="flex-1 px-4 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Filter by Region</option>
+          <option value="North America">North America</option>
+          <option value="Europe">Europe</option>
+          <option value="Asia">Asia</option>
+        </select>
+        <select
+          value={playstyleFilter}
+          onChange={(e) => setPlaystyleFilter(e.target.value)}
+          className="flex-1 px-4 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Filter by Playstyle</option>
+          <option value="competitive">Competitive</option>
+          <option value="casual">Casual</option>
+          <option value="cooperative">Cooperative</option>
+        </select>
+      </div>
       {matches.length === 0 ? (
         <p className="text-lg">No matches found at this time.</p>
       ) : (
